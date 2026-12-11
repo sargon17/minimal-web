@@ -438,8 +438,8 @@ const SITES = {
       },
       // The Guida panel, in the look of the rest of the page. A click outside or Escape closes it, so the × goes.
       // Header: only "Guida"; no icon, profile tag, description or section tabs.
-      // Section titles: the number as plain text. "Nell'app" examples: drawn like the calendar and the shift list now.
-      // Notes: no left border. Step 1 text: rewritten for the current layout (the script swaps it).
+      // Steps: the number as plain text, more space between them, no pills or boxes; step 5 as a list, step 6 (FAQ) as an accordion.
+      // Notes: no left border. Step 1: the note first, then a shorter text (the script swaps it), no example.
       {
         id: "plainGuide",
         label: "Simplify the Guida panel",
@@ -455,23 +455,43 @@ const SITES = {
           'aside[aria-labelledby=guida-titolo] section > h3 > span::after { content: "."; }',
           "aside[aria-labelledby=guida-titolo] div.border-l-2 { border-left-width: 0 !important; }",
           "aside[aria-labelledby=guida-titolo] figure { box-shadow: none !important; background: var(--color-slate-100) !important; }",
-          // Example day square: blue-100, no outline, big number, bold "Notte", "Sei di turno" as bold blue text.
-          "#guida-turni figure .w-40 { border-width: 0 !important; box-shadow: none !important; border-radius: 0 !important; background: oklch(93.2% 0.032 255.585) !important; padding: 6px !important; }",
-          "#guida-turni figure .w-40 > span:first-child { font-size: 18px !important; }",
-          "#guida-turni figure .w-40 [data-minimal-web-shift] { font-size: 0 !important; }",
-          "#guida-turni figure .w-40 [data-minimal-web-shift]::before { font-size: 11px; font-weight: 600; color: var(--color-slate-800); }",
-          '#guida-turni figure .w-40 [data-minimal-web-shift="night"]::before { content: "Notte"; }',
-          '#guida-turni figure .w-40 [data-minimal-web-shift="day"]::before { content: "Giorno"; }',
-          "#guida-turni figure .w-40 > .rounded-md { background: transparent !important; color: rgb(29 78 216) !important; font-weight: 700 !important; padding: 0 !important; }",
-          // Example shift row: no box, date above time, like "I miei turni".
-          "#guida-turni figure [data-minimal-web-time] { background: transparent !important; box-shadow: none !important; padding: 0 !important; font-size: 0 !important; color: var(--color-slate-900) !important; }",
-          "#guida-turni figure [data-minimal-web-time] > span { display: block; font-size: 16px; text-transform: capitalize; }",
-          "#guida-turni figure [data-minimal-web-time]::after { content: attr(data-minimal-web-time); display: block; font-size: 14px; }",
+          // Step 1: no "Nell'app" example; the note "In reperibilità sei a disposizione…" comes first, under the title.
+          "#guida-turni figure { display: none !important; }",
+          "#guida-turni .mt-4 { display: flex; flex-direction: column; gap: 16px; }",
+          "#guida-turni .mt-4 > * { margin-top: 0 !important; }",
+          "#guida-turni .mt-4 > div.border-l-2 { order: -1; }",
+          // More space between the steps.
+          "aside[aria-labelledby=guida-titolo] section { padding-top: 40px !important; padding-bottom: 40px !important; }",
+          // Step 2: the three answers as plain titles, without the number circles and pills.
+          "#guida-compila ol > li > span:first-child { display: none !important; }",
+          "#guida-compila ol > li .font-medium > span { display: inline !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; border-width: 0 !important; font-size: 14px !important; font-weight: 600 !important; color: var(--color-slate-900) !important; }",
+          "#guida-compila ol > li .font-medium > span svg { display: none !important; }",
+          // Step 3: the flow without status pills or boxes: title and description, arrows between them.
+          "#guida-approvazione ol > li > div .mb-1\\.5 { display: none !important; }",
+          "#guida-approvazione ol > li > div { background: transparent !important; box-shadow: none !important; border-width: 0 !important; padding: 0 !important; }",
+          "#guida-approvazione ol > li > div > div.font-semibold { font-size: 14px !important; }",
+          "#guida-approvazione ol > li > div > div:last-child:not(.font-semibold) { font-size: 13px !important; }",
+          "#guida-approvazione ol { column-gap: 16px !important; }",
+          "#guida-approvazione span.rounded-md { padding: 0 !important; background: transparent !important; box-shadow: none !important; border-width: 0 !important; font-size: inherit !important; font-weight: 600 !important; color: var(--color-slate-900) !important; }",
+          // Step 5: the two cards as a plain bullet list.
+          "#guida-pagato .mt-4 > .grid { display: block !important; padding-left: 20px; list-style: disc; }",
+          "#guida-pagato .mt-4 > .grid > div { display: list-item !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }",
+          "#guida-pagato .mt-4 > .grid > div + div { margin-top: 8px; }",
+          "#guida-pagato .mt-4 > .grid > div > div:last-child { font-size: 14px !important; margin-top: 0 !important; }",
+          // Step 6: an accordion. Every question starts closed; a click (or Enter) opens or closes its answer.
+          "#guida-faq dl { display: block !important; }",
+          "#guida-faq dl > div { border-bottom: 1px solid var(--color-slate-200); }",
+          "#guida-faq dl > div > dt { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; cursor: pointer; user-select: none; }",
+          '#guida-faq dl > div > dt::after { content: ""; flex: none; width: 16px; height: 16px; background: var(--color-slate-500); mask: center / contain no-repeat; transition: transform 150ms ease; }',
+          `#guida-faq dl > div > dt::after { mask-image: ${lucide("chevron-down")}; }`,
+          "#guida-faq dl > div[data-minimal-web-open] > dt::after { transform: rotate(180deg); }",
+          "#guida-faq dl > div:not([data-minimal-web-open]) > dd { display: none !important; }",
+          "#guida-faq dl > div > dd { margin: 0 0 14px !important; }",
           // Step 1 text: the script adds the new paragraph and marks the old one.
           "#guida-turni [data-minimal-web-replaced] { display: none !important; }",
           "#guida-turni [data-minimal-web-text] { display: block !important; }",
         ].join(" "),
-        setup() {
+        setup(isOn) {
           const strong = (text) => {
             const b = document.createElement("strong");
             b.className = "font-semibold text-slate-900";
@@ -490,24 +510,29 @@ const SITES = {
               text.dataset.minimalWebText = "";
               text.style.display = "none"; // only this rule's CSS shows it
               text.append(
-                "Nel ", strong("Calendario"), " i giorni dei tuoi turni hanno lo sfondo blu e la scritta ", strong("Sei di turno"),
-                "; li trovi anche in ", strong("I miei turni"), ", la colonna a destra. Il turno di ", strong("Giorno"),
-                " (sabati, domeniche e festivi) va dalle 09:00 alle 18:00; quello di ", strong("Notte"), " dalle 18:00 alle 09:00 del giorno dopo.",
+                "Il turno di ", strong("Giorno"), " (sabati, domeniche e festivi) va dalle 09:00 alle 18:00; quello di ",
+                strong("Notte"), " dalle 18:00 alle 09:00 del giorno dopo.",
               );
               old.after(text);
             }
-            const cell = section.querySelector("figure .w-40");
-            const label = cell?.querySelector(":scope > div:not(.rounded-md)");
-            if (label && !label.dataset.minimalWebShift) {
-              const t = label.textContent.trim().toLowerCase();
-              label.dataset.minimalWebShift = t.startsWith("diurno") ? "day" : "night";
-            }
-            const row = cell?.nextElementSibling;
-            if (row && !row.dataset.minimalWebTime) {
-              row.dataset.minimalWebTime = [...row.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").replace(/^[\s·]+/, "").trim();
+            // FAQ: each question becomes a button that opens or closes its answer.
+            for (const question of document.querySelectorAll("#guida-faq dl > div > dt:not([role])")) {
+              question.setAttribute("role", "button");
+              question.tabIndex = 0;
+              question.setAttribute("aria-expanded", "false");
             }
           };
           onPageChange(sync);
+          const toggle = (event) => {
+            const question = event.target.closest?.("#guida-faq dl > div > dt");
+            if (!question || !isOn()) return;
+            if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            const open = question.parentElement.toggleAttribute("data-minimal-web-open");
+            question.setAttribute("aria-expanded", String(open));
+          };
+          document.addEventListener("click", toggle);
+          document.addEventListener("keydown", toggle);
         },
       },
       // The account menu closes on a click outside through a full-window layer (fixed inset-0).
@@ -809,6 +834,7 @@ function lucide(name) {
     "clipboard-list": '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
     "book-open": '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
     "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="black"/>',
+    "chevron-down": '<path d="m6 9 6 6 6-6"/>',
     "log-out": '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
   };
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
