@@ -261,4 +261,85 @@ const SITES = {
       { id: "footer", label: "menu footer links", on: true, selector: "ytd-guide-renderer #footer" },
     ],
   },
+  // The ARM on-call plan (Piano reperibilità), a React + Tailwind page with no test ids.
+  // The rules use the section ids (#miei-turni, #calendario-turni), aria-labels and title attributes.
+  reperibilita: {
+    name: "Piano reperibilità",
+    hosts: ["giovannilombi.github.io"],
+    rules: [
+      {
+        id: "fullWidth",
+        label: "Use the full width of the window",
+        on: true,
+        css: "#root header > div, #root main { max-width: none !important; }",
+      },
+      // "I miei turni" in a narrow left column, the calendar in the wide one. space-y-4 spaces the sections with margin-top.
+      {
+        id: "twoColumns",
+        label: "Put my shifts left of the calendar",
+        on: true,
+        css: [
+          "#root main:has(> #miei-turni):has(> #calendario-turni) { display: grid !important; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }",
+          "#root main > #miei-turni, #root main > #calendario-turni { margin-top: 0 !important; }",
+        ].join(" "),
+      },
+      {
+        id: "myShiftsList",
+        label: "Show my shifts as a plain list",
+        on: true,
+        css: [
+          "#miei-turni ul { display: flex !important; flex-direction: column; gap: 0 !important; }",
+          "#miei-turni li { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; padding: 8px 0 !important; }",
+          "#miei-turni li + li { border-top: 1px solid rgb(226 232 240); }",
+        ].join(" "),
+      },
+      // Each name is a chip with a coloured left border; "Sei di turno" is a solid blue chip.
+      {
+        id: "plainNames",
+        label: "Show the names in the calendar as plain text",
+        on: true,
+        css: [
+          "#calendario-turni div[title].border-l-4 { border-left-width: 0 !important; box-shadow: none !important; background: transparent !important; padding-left: 0 !important; padding-right: 0 !important; }",
+          '#calendario-turni div[title="Sei di turno"] { background: transparent !important; color: rgb(29 78 216) !important; padding-left: 0 !important; padding-right: 0 !important; }',
+        ].join(" "),
+      },
+      // The current month opens, the others close. Click a month bar to open or close it.
+      // The script in `setup` marks open months with data-minimal-web-open; this CSS hides the rest.
+      {
+        id: "collapseMonths",
+        label: "Close all months but the current one",
+        on: true,
+        css: [
+          "#calendario-turni section[aria-label]:not([data-minimal-web-open]) > :not(:first-child) { display: none !important; }",
+          "#calendario-turni section[aria-label] > :first-child { cursor: pointer; user-select: none; }",
+          '#calendario-turni section[aria-label] > :first-child h3::before { content: "▸"; display: inline-block; width: 1.1em; }',
+          '#calendario-turni section[aria-label][data-minimal-web-open] > :first-child h3::before { content: "▾"; }',
+        ].join(" "),
+        setup(isOn) {
+          const current = new Date().toLocaleDateString("it-IT", { month: "long", year: "numeric" }).toLowerCase();
+          const choices = new Map(); // month label → open, after the user clicks it
+          const months = () => [...document.querySelectorAll("#calendario-turni section[aria-label]")];
+          // React can render the sections again, so the observer puts the marks back.
+          const sync = () => {
+            const list = months();
+            const hasCurrent = list.some((s) => s.ariaLabel.toLowerCase() === current);
+            list.forEach((section, i) => {
+              const label = section.ariaLabel.toLowerCase();
+              const open = choices.get(label) ?? (hasCurrent ? label === current : i === 0);
+              if (section.hasAttribute("data-minimal-web-open") !== open) section.toggleAttribute("data-minimal-web-open", open);
+            });
+          };
+          new MutationObserver(sync).observe(document.documentElement, { childList: true, subtree: true });
+          document.addEventListener("click", (event) => {
+            if (!isOn()) return;
+            const bar = event.target.closest("#calendario-turni section[aria-label] > :first-child");
+            if (!bar) return;
+            const section = bar.parentElement;
+            choices.set(section.ariaLabel.toLowerCase(), !section.hasAttribute("data-minimal-web-open"));
+            sync();
+          });
+        },
+      },
+    ],
+  },
 };
