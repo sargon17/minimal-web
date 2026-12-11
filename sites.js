@@ -272,9 +272,9 @@ const SITES = {
         id: "fullWidth",
         label: "Use the full width of the window",
         on: true,
-        css: "#root header > div, #root main { max-width: none !important; }",
+        css: "#root > .min-h-screen > header > div, #root main { max-width: none !important; }",
       },
-      { id: "updatedAt", label: '"Aggiornato alle" time', on: true, selector: "#root header .ml-auto > span.text-xs" },
+      { id: "updatedAt", label: '"Aggiornato alle" time', on: true, selector: "#root > .min-h-screen > header .ml-auto > span.text-xs" },
       {
         id: "plainNav",
         label: "Show the section links as plain text",
@@ -291,8 +291,8 @@ const SITES = {
         label: "Show the Armani logo instead of the app name",
         on: true,
         css: [
-          "#root header > div > span:first-child { font-size: 0 !important; display: inline-block; width: 75px; height: 18px; background: var(--color-slate-900); mask: url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 249 60"><path d="m153.005 38.708 8.33-24.22 8.134 24.22h-16.464ZM63.212 28.084H58.71V4.932h3.738c6.62 0 11.065 4.265 11.065 12.149 0 4.339-3.39 11.003-10.301 11.003ZM12.728 38.708l8.328-24.22 8.135 24.22H12.728Zm235.5-33.776V2.945H220.22v1.987h4.349v38.24L198.464 2.946h-12.147v1.987h4.334v51.272h-7.52L164.204.52l-19.541 55.685h-7.245V4.932h4.354V2.945h-11.487l-14.48 42.012-15.187-42.012H89.35v1.987h4.343v51.272h-8.622c-2.44 0-4.577-2.182-4.577-5.883v-8.086c0-6.197-2.005-11.385-8.201-13.145 5.39-1.635 9.154-6.797 9.154-12.315 0-7.856-5.853-13.83-17.168-13.83H47.278v1.987h4.337v51.273h-8.762L23.926.518 4.384 56.204H.532v1.987H11.45v-1.987H6.625l5.45-15.547h17.747l5.197 15.547H28.35v1.987h37.075v-1.986H58.71V30.072h4.502c6.573 0 9.88 2.695 9.88 9.09v4.742c0 11.263 7.409 14.287 11.447 14.287h15.871v-1.987h-4.732V10.796l17.815 47.986L130.322 9.37v46.834h-4.345v1.987h25.75v-1.987h-4.824l5.45-15.547H170.1l5.197 15.547h-6.669v1.987h28.37v-1.987h-4.364V7.766L226.553 60V4.932h10.23v51.272h-4.349v1.987h15.795v-1.987h-4.35V4.932h4.35-.001Z"/></svg>') + "\") center / contain no-repeat; }",
-          "#root header > div > span:first-child > span { display: none !important; }",
+          "#root > .min-h-screen > header > div > span:first-child { font-size: 0 !important; display: inline-block; width: 75px; height: 18px; background: var(--color-slate-900); mask: url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 249 60"><path d="m153.005 38.708 8.33-24.22 8.134 24.22h-16.464ZM63.212 28.084H58.71V4.932h3.738c6.62 0 11.065 4.265 11.065 12.149 0 4.339-3.39 11.003-10.301 11.003ZM12.728 38.708l8.328-24.22 8.135 24.22H12.728Zm235.5-33.776V2.945H220.22v1.987h4.349v38.24L198.464 2.946h-12.147v1.987h4.334v51.272h-7.52L164.204.52l-19.541 55.685h-7.245V4.932h4.354V2.945h-11.487l-14.48 42.012-15.187-42.012H89.35v1.987h4.343v51.272h-8.622c-2.44 0-4.577-2.182-4.577-5.883v-8.086c0-6.197-2.005-11.385-8.201-13.145 5.39-1.635 9.154-6.797 9.154-12.315 0-7.856-5.853-13.83-17.168-13.83H47.278v1.987h4.337v51.273h-8.762L23.926.518 4.384 56.204H.532v1.987H11.45v-1.987H6.625l5.45-15.547h17.747l5.197 15.547H28.35v1.987h37.075v-1.986H58.71V30.072h4.502c6.573 0 9.88 2.695 9.88 9.09v4.742c0 11.263 7.409 14.287 11.447 14.287h15.871v-1.987h-4.732V10.796l17.815 47.986L130.322 9.37v46.834h-4.345v1.987h25.75v-1.987h-4.824l5.45-15.547H170.1l5.197 15.547h-6.669v1.987h28.37v-1.987h-4.364V7.766L226.553 60V4.932h10.23v51.272h-4.349v1.987h15.795v-1.987h-4.35V4.932h4.35-.001Z"/></svg>') + "\") center / contain no-repeat; }",
+          "#root > .min-h-screen > header > div > span:first-child > span { display: none !important; }",
         ].join(" "),
       },
       // "Guida" and the account button lose their outlines and fills; the account button keeps only the avatar (no name, role or ▾).
@@ -301,10 +301,10 @@ const SITES = {
         label: "Show Guida and the account button without outlines",
         on: true,
         css: [
-          "#root header button[aria-haspopup=dialog] { background: transparent !important; box-shadow: none !important; color: var(--color-slate-600) !important; padding-left: 8px !important; padding-right: 8px !important; }",
-          "#root header button[aria-haspopup=dialog]:hover { color: var(--color-slate-900) !important; }",
-          "#root header button[aria-haspopup=menu] { box-shadow: none !important; background: transparent !important; }",
-          "#root header button[aria-haspopup=menu] > span.leading-tight, #root header button[aria-haspopup=menu] > span:last-child:not(:first-child) { display: none !important; }",
+          "#root > .min-h-screen > header button[aria-haspopup=dialog] { background: transparent !important; box-shadow: none !important; color: var(--color-slate-600) !important; padding-left: 8px !important; padding-right: 8px !important; }",
+          "#root > .min-h-screen > header button[aria-haspopup=dialog]:hover { color: var(--color-slate-900) !important; }",
+          "#root > .min-h-screen > header button[aria-haspopup=menu] { box-shadow: none !important; background: transparent !important; }",
+          "#root > .min-h-screen > header button[aria-haspopup=menu] > span.leading-tight, #root > .min-h-screen > header button[aria-haspopup=menu] > span:last-child:not(:first-child) { display: none !important; }",
         ].join(" "),
       },
       // Lucide icons before the section links.
@@ -333,14 +333,16 @@ const SITES = {
         ].join(" "),
       },
       // The header becomes a sidebar on the left: logo at the top, the section links below it, Guida and the avatar at the bottom.
-      // The account menu then opens upwards.
+      // The account menu then opens upwards. A light shadow, not a line, separates it from the page.
+      // The page keeps the app's mx-auto; auto margins shrink a grid item to its content, so they go to 0.
       {
         id: "sidebar",
         label: "Turn the header into a left sidebar",
         on: true,
         css: [
           "#root > .min-h-screen:has(> header) { display: grid !important; grid-template-columns: 200px minmax(0, 1fr); }",
-          "#root > .min-h-screen > header { position: sticky !important; top: 0; height: 100vh; border-bottom-width: 0 !important; border-right: 1px solid var(--color-slate-200); }",
+          "#root > .min-h-screen > header { position: sticky !important; top: 0; height: 100vh; border-bottom-width: 0 !important; box-shadow: 0 0 16px rgb(0 0 0 / 0.06); }",
+          "#root > .min-h-screen > main { margin-left: 0 !important; margin-right: 0 !important; }",
           "#root > .min-h-screen > header > div { height: 100%; flex-direction: column; flex-wrap: nowrap !important; align-items: stretch !important; gap: 28px !important; padding: 24px 16px 16px !important; }",
           "#root > .min-h-screen > header > div > span:first-child { margin-left: 8px; }",
           'nav[aria-label="Sezioni"] { flex-direction: column; flex-wrap: nowrap !important; gap: 2px !important; }',
@@ -351,6 +353,70 @@ const SITES = {
           "#root main:has(> #calendario-turni) { height: 100vh !important; }",
         ].join(" "),
       },
+      // A button at the top of the sidebar folds it to icons only (64px) and back. The choice stays in this site's localStorage.
+      {
+        id: "sidebarCollapse",
+        label: "Let the sidebar fold to icons only",
+        on: true,
+        css: [
+          "#root > .min-h-screen > header [data-minimal-web-sidebar-toggle] { display: grid !important; place-items: center; position: absolute; top: 20px; right: 12px; width: 28px; height: 28px; border-radius: 6px; color: var(--color-slate-500); }",
+          "#root > .min-h-screen > header [data-minimal-web-sidebar-toggle]:hover { background: var(--color-slate-100); color: var(--color-slate-900); }",
+          "#root > .min-h-screen > header [data-minimal-web-sidebar-toggle] svg { width: 16px; height: 16px; }",
+          "html[data-minimal-web-sidebar=collapsed] #root > .min-h-screen:has(> header) { grid-template-columns: 64px minmax(0, 1fr) !important; }",
+          "html[data-minimal-web-sidebar=collapsed] #root > .min-h-screen > header [data-minimal-web-sidebar-toggle] { right: 18px; }",
+          "html[data-minimal-web-sidebar=collapsed] #root > .min-h-screen > header > div { padding-left: 12px !important; padding-right: 12px !important; padding-top: 64px !important; }",
+          "html[data-minimal-web-sidebar=collapsed] #root > .min-h-screen > header > div > span:first-child { display: none !important; }",
+          'html[data-minimal-web-sidebar=collapsed] nav[aria-label="Sezioni"] button { justify-content: center; font-size: 0 !important; }',
+          'html[data-minimal-web-sidebar=collapsed] nav[aria-label="Sezioni"] button::before { margin-right: 0 !important; }',
+          'html[data-minimal-web-sidebar=collapsed] nav[aria-label="Sezioni"] button::after { display: none !important; }',
+          "html[data-minimal-web-sidebar=collapsed] #root > .min-h-screen > header .ml-auto { flex-direction: column; align-items: center !important; gap: 12px !important; }",
+          "html[data-minimal-web-sidebar=collapsed] #root > .min-h-screen > header button[aria-haspopup=dialog] { font-size: 0 !important; gap: 0 !important; }",
+        ].join(" "),
+        setup(isOn) {
+          const key = "minimal-web-sidebar";
+          let collapsed = false;
+          try {
+            collapsed = localStorage.getItem(key) === "collapsed";
+          } catch {}
+          const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>';
+          const sync = () => {
+            const state = collapsed && isOn() ? "collapsed" : null;
+            if (document.documentElement.dataset.minimalWebSidebar !== (state ?? undefined)) {
+              if (state) document.documentElement.dataset.minimalWebSidebar = state;
+              else delete document.documentElement.dataset.minimalWebSidebar;
+            }
+            const box = document.querySelector("#root > .min-h-screen > header > div");
+            if (!box) return;
+            let button = box.querySelector(":scope > [data-minimal-web-sidebar-toggle]");
+            if (!button) {
+              button = document.createElement("button");
+              button.type = "button";
+              button.dataset.minimalWebSidebarToggle = "";
+              button.style.display = "none"; // only this rule's CSS shows it
+              button.innerHTML = icon;
+              button.addEventListener("click", () => {
+                collapsed = !collapsed;
+                try {
+                  localStorage.setItem(key, collapsed ? "collapsed" : "open");
+                } catch {}
+                sync();
+              });
+              box.append(button);
+            }
+            const label = collapsed ? "Apri la barra laterale" : "Chiudi la barra laterale";
+            if (button.ariaLabel !== label) {
+              button.ariaLabel = label;
+              button.title = label;
+            }
+            // With the labels hidden, a hover shows them.
+            for (const link of document.querySelectorAll('nav[aria-label="Sezioni"] button')) {
+              const text = link.textContent.trim();
+              if (link.title !== text) link.title = text;
+            }
+          };
+          onPageChange(sync);
+        },
+      },
       // The account menu: no profile and team tags, no description; icons on the items; "Guida del tuo profilo" becomes "Guida";
       // "Esci" (the red item) gets a light red background on hover.
       {
@@ -358,16 +424,16 @@ const SITES = {
         label: "Simplify the account menu and add icons",
         on: true,
         css: [
-          "#root header [role=menu] > div:first-child > div.mt-2, #root header [role=menu] > div:first-child > div.mt-1 { display: none !important; }",
+          "#root > .min-h-screen > header [role=menu] > div:first-child > div.mt-2, #root > .min-h-screen > header [role=menu] > div:first-child > div.mt-1 { display: none !important; }",
           // A margin, not a gap: the hidden text of "Guida del tuo profilo" is still a flex item and would add a second gap.
-          "#root header [role=menu] button[role=menuitem] { display: flex !important; align-items: center; }",
-          '#root header [role=menu] button[role=menuitem]::before { content: ""; flex: none; width: 16px; height: 16px; margin-right: 10px; background: currentColor; mask: center / contain no-repeat; }',
-          `#root header [role=menu] button[role=menuitem]:nth-of-type(1)::before { mask-image: ${lucide("book-open")}; }`,
-          '#root header [role=menu] button[role=menuitem]:nth-of-type(1) { font-size: 0 !important; }',
-          '#root header [role=menu] button[role=menuitem]:nth-of-type(1)::after { content: "Guida"; font-size: 14px; }',
-          `#root header [role=menu] button[role=menuitem]:nth-of-type(2)::before { mask-image: ${lucide("key-round")}; }`,
-          `#root header [role=menu] button[role=menuitem].text-red-700::before { mask-image: ${lucide("log-out")}; }`,
-          "#root header [role=menu] button[role=menuitem].text-red-700:hover { background: oklch(97.1% 0.013 17.38) !important; }",
+          "#root > .min-h-screen > header [role=menu] button[role=menuitem] { display: flex !important; align-items: center; }",
+          '#root > .min-h-screen > header [role=menu] button[role=menuitem]::before { content: ""; flex: none; width: 16px; height: 16px; margin-right: 10px; background: currentColor; mask: center / contain no-repeat; }',
+          `#root > .min-h-screen > header [role=menu] button[role=menuitem]:nth-of-type(1)::before { mask-image: ${lucide("book-open")}; }`,
+          '#root > .min-h-screen > header [role=menu] button[role=menuitem]:nth-of-type(1) { font-size: 0 !important; }',
+          '#root > .min-h-screen > header [role=menu] button[role=menuitem]:nth-of-type(1)::after { content: "Guida"; font-size: 14px; }',
+          `#root > .min-h-screen > header [role=menu] button[role=menuitem]:nth-of-type(2)::before { mask-image: ${lucide("key-round")}; }`,
+          `#root > .min-h-screen > header [role=menu] button[role=menuitem].text-red-700::before { mask-image: ${lucide("log-out")}; }`,
+          "#root > .min-h-screen > header [role=menu] button[role=menuitem].text-red-700:hover { background: oklch(97.1% 0.013 17.38) !important; }",
         ].join(" "),
       },
       // The account menu closes on a click outside through a full-window layer (fixed inset-0).
