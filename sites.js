@@ -312,11 +312,43 @@ const SITES = {
         id: "navIcons",
         label: "Add icons to the section links",
         on: true,
+        // A margin, not a gap: when shortLinks hides the link text, the text is still a flex item and would add a second gap.
         css: [
-          'nav[aria-label="Sezioni"] button { display: inline-flex !important; align-items: center; gap: 6px; }',
-          'nav[aria-label="Sezioni"] button::before { content: ""; width: 16px; height: 16px; background: currentColor; mask: center / contain no-repeat; }',
+          'nav[aria-label="Sezioni"] button { display: inline-flex !important; align-items: center; }',
+          'nav[aria-label="Sezioni"] button::before { content: ""; flex: none; width: 16px; height: 16px; margin-right: 8px; background: currentColor; mask: center / contain no-repeat; }',
           `nav[aria-label="Sezioni"] button:nth-child(1)::before { mask-image: ${lucide("calendar")}; }`,
           `nav[aria-label="Sezioni"] button:nth-child(2)::before { mask-image: ${lucide("clipboard-list")}; }`,
+        ].join(" "),
+      },
+      // "Calendario turni" → "Calendario", "I miei interventi" → "Interventi".
+      {
+        id: "shortLinks",
+        label: 'Shorten the section links to "Calendario" and "Interventi"',
+        on: true,
+        css: [
+          'nav[aria-label="Sezioni"] button { font-size: 0 !important; }',
+          'nav[aria-label="Sezioni"] button::after { font-size: 14px; }',
+          'nav[aria-label="Sezioni"] button:nth-child(1)::after { content: "Calendario"; }',
+          'nav[aria-label="Sezioni"] button:nth-child(2)::after { content: "Interventi"; }',
+        ].join(" "),
+      },
+      // The header becomes a sidebar on the left: logo at the top, the section links below it, Guida and the avatar at the bottom.
+      // The account menu then opens upwards.
+      {
+        id: "sidebar",
+        label: "Turn the header into a left sidebar",
+        on: true,
+        css: [
+          "#root > .min-h-screen:has(> header) { display: grid !important; grid-template-columns: 200px minmax(0, 1fr); }",
+          "#root > .min-h-screen > header { position: sticky !important; top: 0; height: 100vh; border-bottom-width: 0 !important; border-right: 1px solid var(--color-slate-200); }",
+          "#root > .min-h-screen > header > div { height: 100%; flex-direction: column; flex-wrap: nowrap !important; align-items: stretch !important; gap: 28px !important; padding: 24px 16px 16px !important; }",
+          "#root > .min-h-screen > header > div > span:first-child { margin-left: 8px; }",
+          'nav[aria-label="Sezioni"] { flex-direction: column; flex-wrap: nowrap !important; gap: 2px !important; }',
+          'nav[aria-label="Sezioni"] button { width: 100%; padding: 6px 8px !important; border-radius: 6px !important; }',
+          'nav[aria-label="Sezioni"] button:hover { background: var(--color-slate-100) !important; }',
+          "#root > .min-h-screen > header .ml-auto { margin: auto 0 0 !important; justify-content: space-between; }",
+          "#root > .min-h-screen > header [role=menu] { right: auto !important; left: 0; top: auto; bottom: calc(100% + 4px); margin-top: 0 !important; }",
+          "#root main:has(> #calendario-turni) { height: 100vh !important; }",
         ].join(" "),
       },
       // The account menu: no profile and team tags, no description; icons on the items; "Guida del tuo profilo" becomes "Guida";
@@ -514,11 +546,17 @@ const SITES = {
           "[data-minimal-web-title] { font-size: 0 !important; }",
           "#miei-turni > header h2[data-minimal-web-title]::before { content: attr(data-minimal-web-title); font-size: 18px; }",
           "[data-minimal-web-months] p[data-minimal-web-title]::before { content: attr(data-minimal-web-title); font-size: 14px; }",
-          "#root main:has([data-minimal-web-months]) #miei-turni > header { display: none !important; }",
+          // The shift column keeps its "I miei turni" title.
+          "#root main:has([data-minimal-web-months]) #miei-turni > header { border-bottom-width: 0 !important; padding-top: 22px !important; padding-bottom: 4px !important; }",
+          "#root main:has([data-minimal-web-months]) #miei-turni > header h2 { font-size: 16px !important; font-weight: 600 !important; }",
         ].join(" "),
         setup() {
           const sync = () => {
-            const title = document.querySelector("#calendario-turni [data-minimal-web-months] p") ?? document.querySelector("#miei-turni > header h2");
+            // Under the month heading the month is already on show, so the line leaves it out.
+            const line = document.querySelector("#calendario-turni [data-minimal-web-months] p");
+            const heading = document.querySelector("#miei-turni > header h2");
+            if (line) heading?.removeAttribute("data-minimal-web-title");
+            const title = line ?? heading;
             if (!title) return;
             const today = new Date().toLocaleDateString("it-IT", { month: "long", year: "numeric" }).toLowerCase();
             const months = [...document.querySelectorAll("#calendario-turni .space-y-8 > *")].filter((m) => m.querySelector("h3"));
@@ -528,7 +566,12 @@ const SITES = {
             const mine = [...month.querySelectorAll('.grid > div.border:has(div[title="Sei di turno"])')];
             const left = mine.filter((cell) => !cell.classList.contains("opacity-60")).length;
             const turni = (n) => (n === 1 ? "1 turno" : `${n} turni`);
-            const text = left ? `${turni(left)} da fare a ${name}` : mine.length ? `${turni(mine.length)} a ${name}, ${mine.length === 1 ? "svolto" : "tutti svolti"}` : `Nessun turno a ${name}`;
+            const where = line ? "" : ` a ${name}`;
+            const text = left
+              ? `${left === 1 ? "1 turno rimasto" : `${left} turni rimasti`} da fare${where}`
+              : mine.length
+                ? `${turni(mine.length)}${where}, ${mine.length === 1 ? "svolto" : "tutti svolti"}`
+                : `Nessun turno${where}`;
             if (title.dataset.minimalWebTitle !== text) title.dataset.minimalWebTitle = text;
           };
           onPageChange(sync);
