@@ -284,6 +284,29 @@ const SITES = {
           'nav[aria-label="Sezioni"] button[aria-current="page"] { color: var(--color-slate-900) !important; font-weight: 600 !important; }',
         ].join(" "),
       },
+      // The ARMANI wordmark in place of "Piano reperibilità - ARM". Public-domain SVG from Wikimedia Commons (File:Armani_logo.svg).
+      // It is a mask, so it takes the text colour.
+      {
+        id: "armaniLogo",
+        label: "Show the Armani logo instead of the app name",
+        on: true,
+        css: [
+          "#root header > div > span:first-child { font-size: 0 !important; display: inline-block; width: 75px; height: 18px; background: var(--color-slate-900); mask: url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 249 60"><path d="m153.005 38.708 8.33-24.22 8.134 24.22h-16.464ZM63.212 28.084H58.71V4.932h3.738c6.62 0 11.065 4.265 11.065 12.149 0 4.339-3.39 11.003-10.301 11.003ZM12.728 38.708l8.328-24.22 8.135 24.22H12.728Zm235.5-33.776V2.945H220.22v1.987h4.349v38.24L198.464 2.946h-12.147v1.987h4.334v51.272h-7.52L164.204.52l-19.541 55.685h-7.245V4.932h4.354V2.945h-11.487l-14.48 42.012-15.187-42.012H89.35v1.987h4.343v51.272h-8.622c-2.44 0-4.577-2.182-4.577-5.883v-8.086c0-6.197-2.005-11.385-8.201-13.145 5.39-1.635 9.154-6.797 9.154-12.315 0-7.856-5.853-13.83-17.168-13.83H47.278v1.987h4.337v51.273h-8.762L23.926.518 4.384 56.204H.532v1.987H11.45v-1.987H6.625l5.45-15.547h17.747l5.197 15.547H28.35v1.987h37.075v-1.986H58.71V30.072h4.502c6.573 0 9.88 2.695 9.88 9.09v4.742c0 11.263 7.409 14.287 11.447 14.287h15.871v-1.987h-4.732V10.796l17.815 47.986L130.322 9.37v46.834h-4.345v1.987h25.75v-1.987h-4.824l5.45-15.547H170.1l5.197 15.547h-6.669v1.987h28.37v-1.987h-4.364V7.766L226.553 60V4.932h10.23v51.272h-4.349v1.987h15.795v-1.987h-4.35V4.932h4.35-.001Z"/></svg>') + "\") center / contain no-repeat; }",
+          "#root header > div > span:first-child > span { display: none !important; }",
+        ].join(" "),
+      },
+      // "Guida" and the account button lose their outlines and fills; the account button keeps only the avatar.
+      {
+        id: "plainHeaderButtons",
+        label: "Show Guida and the account button without outlines",
+        on: true,
+        css: [
+          "#root header button[aria-haspopup=dialog] { background: transparent !important; box-shadow: none !important; color: var(--color-slate-600) !important; padding-left: 8px !important; padding-right: 8px !important; }",
+          "#root header button[aria-haspopup=dialog]:hover { color: var(--color-slate-900) !important; }",
+          "#root header button[aria-haspopup=menu] { box-shadow: none !important; background: transparent !important; }",
+          "#root header button[aria-haspopup=menu] > span.leading-tight { display: none !important; }",
+        ].join(" "),
+      },
       // "I miei turni" in a narrow left column, the calendar in the wide one. space-y-4 spaces the sections with margin-top.
       {
         id: "twoColumns",
@@ -356,35 +379,48 @@ const SITES = {
       },
       { id: "neutralBackground", label: "Make the page background light grey (neutral-100)", on: true, css: "#root > .min-h-screen, body { background: oklch(97% 0 0) !important; }" },
       { id: "noCalendarCard", label: "Remove the card around the calendar", on: true, css: "#calendario-turni { background: transparent !important; border-width: 0 !important; box-shadow: none !important; } #calendario-turni > div.p-5 { padding: 16px 0 0 !important; }" },
-      // One month at a time, with ‹ › buttons at the right end of the month heading. The current month shows first.
-      // The script marks the month on show with data-minimal-web-current and adds the bar with the buttons.
+      // One month at a time. The heading shows the month in bold and the year in normal weight, with my shift count below.
+      // The buttons on the right are one group, like a shadcn/ui ButtonGroup of outline buttons: ‹, Oggi (only away from this month), ›.
+      // The script marks the month on show with data-minimal-web-current and adds the bar.
       {
         id: "monthPicker",
-        label: "Show one month at a time with ‹ › buttons",
+        label: "Show one month at a time with ‹ Oggi › buttons",
         on: true,
         css: [
           "#calendario-turni .space-y-8 > * { margin-top: 0 !important; }",
           "#calendario-turni .space-y-8 > :not([data-minimal-web-current]), #calendario-turni .space-y-8 > section > :first-child, #calendario-turni .space-y-8 > div { display: none !important; }",
-          "#calendario-turni [data-minimal-web-months] { display: flex !important; align-items: center; gap: 8px; margin-bottom: 12px; }",
-          "#calendario-turni [data-minimal-web-months] button { order: 1; width: 28px; height: 28px; border-radius: 6px; font-size: 18px; line-height: 1; color: var(--color-slate-900); background: white; border: 1px solid var(--color-slate-200); }",
-          "#calendario-turni [data-minimal-web-months] button:first-child { margin-left: auto; }",
+          "#calendario-turni [data-minimal-web-months] { display: flex !important; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }",
+          "#calendario-turni [data-minimal-web-months] h4 { margin: 0; font-size: 24px; line-height: 32px; color: var(--color-slate-900); }",
+          "#calendario-turni [data-minimal-web-months] h4 b { font-weight: 700; }",
+          "#calendario-turni [data-minimal-web-months] h4 span { font-weight: 400; }",
+          "#calendario-turni [data-minimal-web-months] p { margin: 2px 0 0; font-size: 14px; color: var(--color-slate-500); }",
+          // The group: outline buttons, 32px high, inner corners square, one shared border between buttons.
+          "#calendario-turni [data-minimal-web-months] [role=group] { display: flex; border-radius: 6px; box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); }",
+          "#calendario-turni [data-minimal-web-months] button { display: inline-flex; align-items: center; justify-content: center; height: 32px; min-width: 32px; padding: 0 12px; margin: 0; font-size: 14px; font-weight: 500; color: var(--color-slate-900); background: white; border: 1px solid var(--color-slate-200); border-radius: 0; }",
+          "#calendario-turni [data-minimal-web-months] button[aria-label] { padding: 0; }",
+          "#calendario-turni [data-minimal-web-months] button + button { border-left-width: 0; }",
+          "#calendario-turni [data-minimal-web-months] button:first-child { border-radius: 6px 0 0 6px; }",
+          "#calendario-turni [data-minimal-web-months] button:last-child { border-radius: 0 6px 6px 0; }",
+          "#calendario-turni [data-minimal-web-months] button[hidden] { display: none; }",
           "#calendario-turni [data-minimal-web-months] button:hover:not(:disabled) { background: var(--color-slate-100); }",
-          "#calendario-turni [data-minimal-web-months] button:disabled { opacity: 0.35; cursor: default; }",
-          "#calendario-turni [data-minimal-web-months] strong { font-size: 18px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; color: var(--color-slate-900); }",
-          "#calendario-turni [data-minimal-web-months] span { font-size: 14px; color: var(--color-slate-600); }",
+          "#calendario-turni [data-minimal-web-months] button:disabled { color: var(--color-slate-300); cursor: default; }",
+          "#calendario-turni [data-minimal-web-months] svg { width: 16px; height: 16px; }",
         ].join(" "),
         setup(isOn) {
           let chosen = null; // month label picked with the buttons
           let bar;
           const months = () => [...document.querySelectorAll("#calendario-turni .space-y-8 > *")].filter((m) => m.querySelector("h3"));
           const labelOf = (m) => m.querySelector("h3").textContent.trim();
+          // Lucide's chevron icons, so the arrows sit in the middle of the button (the ‹ › characters do not).
+          const chevron = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
           const sync = () => {
             const list = months();
             if (!list.length) return;
             const today = new Date().toLocaleDateString("it-IT", { month: "long", year: "numeric" }).toLowerCase();
             const find = (label) => list.findIndex((m) => labelOf(m).toLowerCase() === label?.toLowerCase());
+            const todayIndex = find(today);
             let index = find(chosen);
-            if (index < 0) index = Math.max(find(today), 0);
+            if (index < 0) index = Math.max(todayIndex, 0);
             list.forEach((m, i) => {
               if (m.hasAttribute("data-minimal-web-current") !== (i === index)) m.toggleAttribute("data-minimal-web-current", i === index);
             });
@@ -392,27 +428,35 @@ const SITES = {
               bar = document.createElement("div");
               bar.dataset.minimalWebMonths = "";
               bar.style.display = "none"; // only this rule's CSS shows it
-              bar.innerHTML = '<button type="button" aria-label="Mese precedente">‹</button><button type="button" aria-label="Mese successivo">›</button><strong></strong><span></span>';
-              const [back, next] = bar.querySelectorAll("button");
-              const go = (step) => {
-                if (!isOn()) return;
+              bar.innerHTML =
+                '<div><h4><b></b> <span></span></h4><p></p></div>' +
+                '<div role="group" aria-label="Mese">' +
+                `<button type="button" data-step="-1" aria-label="Mese precedente">${chevron("m15 18-6-6 6-6")}</button>` +
+                '<button type="button" data-step="0">Oggi</button>' +
+                `<button type="button" data-step="1" aria-label="Mese successivo">${chevron("m9 18 6-6-6-6")}</button>` +
+                "</div>";
+              bar.addEventListener("click", (event) => {
+                const button = event.target.closest("button");
+                if (!button || !isOn()) return;
+                const step = Number(button.dataset.step);
                 const now = months();
                 const i = now.findIndex((m) => m.hasAttribute("data-minimal-web-current")) + step;
-                if (now[i]) chosen = labelOf(now[i]);
+                chosen = step === 0 ? null : now[i] ? labelOf(now[i]) : chosen;
                 sync();
-              };
-              back.addEventListener("click", () => go(-1));
-              next.addEventListener("click", () => go(1));
+              });
             }
             const container = list[0].parentElement;
             // Only move the bar when it is not on the page yet: moving it whenever something else sits next to it would start a loop.
             if (bar.parentElement !== container.parentElement) container.before(bar);
-            const [back, next] = bar.querySelectorAll("button");
+            const [back, todayButton, next] = bar.querySelectorAll("button");
             back.disabled = index === 0;
             next.disabled = index === list.length - 1;
+            todayButton.hidden = todayIndex < 0 || index === todayIndex;
             const set = (el, text) => el.textContent !== text && (el.textContent = text);
-            set(bar.querySelector("strong"), labelOf(list[index]));
-            set(bar.querySelector("span"), list[index].querySelector("h3 + span")?.textContent.trim() ?? "");
+            const [month, year] = labelOf(list[index]).split(" ");
+            set(bar.querySelector("h4 b"), month);
+            set(bar.querySelector("h4 span"), year ?? "");
+            set(bar.querySelector("p"), list[index].querySelector("h3 + span")?.textContent.trim() ?? "");
             document.dispatchEvent(new CustomEvent("minimal-web-month"));
           };
           onPageChange(sync);
@@ -513,6 +557,8 @@ const SITES = {
           '#calendario-turni [data-minimal-web-shift="night"]::before { content: "Notte"; }',
           "#calendario-turni div[title].border-l-4 { border-left-width: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; font-weight: 400 !important; color: var(--color-slate-600) !important; }",
           '#calendario-turni div[title="Sei di turno"] { background: transparent !important; padding: 0 !important; font-weight: 700 !important; color: rgb(29 78 216) !important; }',
+          // The whole day square of a shift of mine gets Tailwind's blue-50.
+          '#calendario-turni .overflow-x-auto .grid > div.border:has(div[title="Sei di turno"]) { background: oklch(97% 0.014 254.604) !important; }',
         ].join(" "),
         setup() {
           const sync = () => {
