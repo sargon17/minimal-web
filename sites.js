@@ -295,7 +295,7 @@ const SITES = {
           "#root header > div > span:first-child > span { display: none !important; }",
         ].join(" "),
       },
-      // "Guida" and the account button lose their outlines and fills; the account button keeps only the avatar.
+      // "Guida" and the account button lose their outlines and fills; the account button keeps only the avatar (no name, role or ▾).
       {
         id: "plainHeaderButtons",
         label: "Show Guida and the account button without outlines",
@@ -304,8 +304,16 @@ const SITES = {
           "#root header button[aria-haspopup=dialog] { background: transparent !important; box-shadow: none !important; color: var(--color-slate-600) !important; padding-left: 8px !important; padding-right: 8px !important; }",
           "#root header button[aria-haspopup=dialog]:hover { color: var(--color-slate-900) !important; }",
           "#root header button[aria-haspopup=menu] { box-shadow: none !important; background: transparent !important; }",
-          "#root header button[aria-haspopup=menu] > span.leading-tight { display: none !important; }",
+          "#root header button[aria-haspopup=menu] > span.leading-tight, #root header button[aria-haspopup=menu] > span:last-child:not(:first-child) { display: none !important; }",
         ].join(" "),
+      },
+      // The account menu closes on a click outside through a full-window layer (fixed inset-0).
+      // The header's backdrop-blur makes the header the box of that layer, so it only covered the header. A solid header needs no blur.
+      {
+        id: "menuClosesOutside",
+        label: "Close the account menu on a click outside it",
+        on: true,
+        css: "#root > div > header { backdrop-filter: none !important; background: white !important; }",
       },
       // "I miei turni" in a narrow left column, the calendar in the wide one. space-y-4 spaces the sections with margin-top.
       {
@@ -319,14 +327,14 @@ const SITES = {
       },
       {
         id: "myShiftsList",
-        label: "Show my shifts as a plain list, date above time",
+        label: "Show my shifts as a plain list without lines, date above time",
         on: true,
         css: [
           "#miei-turni { background: transparent !important; border-width: 0 !important; box-shadow: none !important; }",
           "#miei-turni > header, #miei-turni > div { padding-left: 4px !important; padding-right: 4px !important; }",
           "#miei-turni ul { display: flex !important; flex-direction: column; gap: 0 !important; }",
           "#miei-turni li { flex-direction: column; align-items: flex-start !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; padding: 8px 0 !important; }",
-          "#miei-turni li + li { border-top: 1px solid var(--color-slate-200); }",
+          "#miei-turni > header { border-bottom-width: 0 !important; }",
           "#miei-turni li > span.ml-auto { display: none !important; }",
           "#miei-turni li.text-blue-950 { color: var(--color-slate-900) !important; }",
         ].join(" "),
@@ -557,8 +565,8 @@ const SITES = {
           '#calendario-turni [data-minimal-web-shift="night"]::before { content: "Notte"; }',
           "#calendario-turni div[title].border-l-4 { border-left-width: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; font-weight: 400 !important; color: var(--color-slate-600) !important; }",
           '#calendario-turni div[title="Sei di turno"] { background: transparent !important; padding: 0 !important; font-weight: 700 !important; color: rgb(29 78 216) !important; }',
-          // The whole day square of a shift of mine gets Tailwind's blue-50.
-          '#calendario-turni .overflow-x-auto .grid > div.border:has(div[title="Sei di turno"]) { background: oklch(97% 0.014 254.604) !important; }',
+          // The whole day square of a shift of mine gets Tailwind's blue-100 (blue-50 was too close to the neutral-100 page).
+          '#calendario-turni .overflow-x-auto .grid > div.border:has(div[title="Sei di turno"]) { background: oklch(93.2% 0.032 255.585) !important; }',
         ].join(" "),
         setup() {
           const sync = () => {
