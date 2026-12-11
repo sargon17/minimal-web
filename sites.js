@@ -344,62 +344,129 @@ const SITES = {
         },
       },
       { id: "calendarTitle", label: "calendar title and subtitle", on: true, selector: "#calendario-turni > header" },
-      // The month bars and the empty months are coloured blocks; make them plain headings.
+      { id: "myShiftsSubtitle", label: '"5 turni nel periodo" line', on: true, selector: "#miei-turni > header p" },
+      { id: "neutralBackground", label: "Make the page background neutral grey", on: true, css: "#root > .min-h-screen, body { background: rgb(212 212 212) !important; }" },
+      { id: "noCalendarCard", label: "Remove the card around the calendar", on: true, css: "#calendario-turni { background: transparent !important; border-width: 0 !important; box-shadow: none !important; } #calendario-turni > div.p-5 { padding: 16px 0 0 !important; }" },
+      // One month at a time, with ‹ › buttons. The current month shows first.
+      // The script marks the month on show with data-minimal-web-current and adds the bar with the buttons.
       {
-        id: "plainMonths",
-        label: "Show the months as plain headings",
+        id: "monthPicker",
+        label: "Show one month at a time with ‹ › buttons",
         on: true,
         css: [
-          "#calendario-turni section[aria-label] > :first-child > div, #calendario-turni .space-y-8 > div { background: transparent !important; color: rgb(15 23 42) !important; padding-left: 0 !important; padding-right: 0 !important; }",
-          "#calendario-turni section[aria-label] > :first-child span, #calendario-turni .space-y-8 > div span { color: rgb(100 116 139) !important; }",
-        ].join(" "),
-      },
-      // The current month opens, the others close. Click a month heading to open or close it.
-      {
-        id: "collapseMonths",
-        label: "Close all months but the current one",
-        on: true,
-        css: [
-          "#calendario-turni section[aria-label]:not([data-minimal-web-open]) > :not(:first-child) { display: none !important; }",
-          "#calendario-turni section[aria-label] > :first-child { cursor: pointer; user-select: none; }",
-          '#calendario-turni section[aria-label] > :first-child h3::before { content: "▸"; display: inline-block; width: 1.1em; }',
-          '#calendario-turni section[aria-label][data-minimal-web-open] > :first-child h3::before { content: "▾"; }',
+          "#calendario-turni .space-y-8 > * { margin-top: 0 !important; }",
+          "#calendario-turni .space-y-8 > :not([data-minimal-web-current]), #calendario-turni .space-y-8 > section > :first-child, #calendario-turni .space-y-8 > div { display: none !important; }",
+          "#calendario-turni [data-minimal-web-months] { display: flex !important; align-items: center; gap: 8px; margin-bottom: 12px; }",
+          "#calendario-turni [data-minimal-web-months] button { width: 28px; height: 28px; border-radius: 6px; font-size: 18px; line-height: 1; color: rgb(15 23 42); background: white; }",
+          "#calendario-turni [data-minimal-web-months] button:hover:not(:disabled) { background: rgb(245 245 245); }",
+          "#calendario-turni [data-minimal-web-months] button:disabled { opacity: 0.35; cursor: default; }",
+          "#calendario-turni [data-minimal-web-months] strong { font-size: 18px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; color: rgb(15 23 42); margin-left: 4px; }",
+          "#calendario-turni [data-minimal-web-months] span { font-size: 14px; color: rgb(82 82 82); }",
         ].join(" "),
         setup(isOn) {
-          const current = new Date().toLocaleDateString("it-IT", { month: "long", year: "numeric" }).toLowerCase();
-          const choices = new Map(); // month label → open, after the user clicks it
+          let chosen = null; // month label picked with the buttons
+          let bar;
+          const months = () => [...document.querySelectorAll("#calendario-turni .space-y-8 > *")].filter((m) => m.querySelector("h3"));
+          const labelOf = (m) => m.querySelector("h3").textContent.trim();
           const sync = () => {
-            const list = [...document.querySelectorAll("#calendario-turni section[aria-label]")];
-            const hasCurrent = list.some((s) => s.ariaLabel.toLowerCase() === current);
-            list.forEach((section, i) => {
-              const label = section.ariaLabel.toLowerCase();
-              const open = choices.get(label) ?? (hasCurrent ? label === current : i === 0);
-              if (section.hasAttribute("data-minimal-web-open") !== open) section.toggleAttribute("data-minimal-web-open", open);
+            const list = months();
+            if (!list.length) return;
+            const today = new Date().toLocaleDateString("it-IT", { month: "long", year: "numeric" }).toLowerCase();
+            const find = (label) => list.findIndex((m) => labelOf(m).toLowerCase() === label?.toLowerCase());
+            let index = find(chosen);
+            if (index < 0) index = Math.max(find(today), 0);
+            list.forEach((m, i) => {
+              if (m.hasAttribute("data-minimal-web-current") !== (i === index)) m.toggleAttribute("data-minimal-web-current", i === index);
             });
+            if (!bar) {
+              bar = document.createElement("div");
+              bar.dataset.minimalWebMonths = "";
+              bar.style.display = "none"; // only this rule's CSS shows it
+              bar.innerHTML = '<button type="button" aria-label="Mese precedente">‹</button><button type="button" aria-label="Mese successivo">›</button><strong></strong><span></span>';
+              const [back, next] = bar.querySelectorAll("button");
+              const go = (step) => {
+                if (!isOn()) return;
+                const now = months();
+                const i = now.findIndex((m) => m.hasAttribute("data-minimal-web-current")) + step;
+                if (now[i]) chosen = labelOf(now[i]);
+                sync();
+              };
+              back.addEventListener("click", () => go(-1));
+              next.addEventListener("click", () => go(1));
+            }
+            const container = list[0].parentElement;
+            if (bar.nextElementSibling !== container) container.before(bar);
+            const [back, next] = bar.querySelectorAll("button");
+            back.disabled = index === 0;
+            next.disabled = index === list.length - 1;
+            const set = (el, text) => el.textContent !== text && (el.textContent = text);
+            set(bar.querySelector("strong"), labelOf(list[index]));
+            set(bar.querySelector("span"), list[index].querySelector("h3 + span")?.textContent.trim() ?? "");
+            document.dispatchEvent(new CustomEvent("minimal-web-month"));
           };
           onPageChange(sync);
-          document.addEventListener("click", (event) => {
-            if (!isOn()) return;
-            const bar = event.target.closest("#calendario-turni section[aria-label] > :first-child");
-            if (!bar) return;
-            const section = bar.parentElement;
-            choices.set(section.ariaLabel.toLowerCase(), !section.hasAttribute("data-minimal-web-open"));
-            sync();
-          });
         },
       },
-      // Day cells: same white square for every day, one shared 1px line between them.
-      // The -1px margins lay each border over its neighbour's. Past days fade their content, not their lines.
+      // "I miei turni" says how many of my shifts are left in the month on show (the current month without the picker).
+      // My shifts are the cells with "Sei di turno"; past days have the opacity-60 class.
+      {
+        id: "smartTitle",
+        label: "Count my shifts left in the month on show",
+        on: true,
+        css: [
+          "#miei-turni > header h2[data-minimal-web-title] { font-size: 0 !important; }",
+          "#miei-turni > header h2[data-minimal-web-title]::before { content: attr(data-minimal-web-title); font-size: 18px; }",
+        ].join(" "),
+        setup() {
+          const sync = () => {
+            const title = document.querySelector("#miei-turni > header h2");
+            if (!title) return;
+            const today = new Date().toLocaleDateString("it-IT", { month: "long", year: "numeric" }).toLowerCase();
+            const months = [...document.querySelectorAll("#calendario-turni .space-y-8 > *")].filter((m) => m.querySelector("h3"));
+            const month = months.find((m) => m.hasAttribute("data-minimal-web-current")) ?? months.find((m) => m.querySelector("h3").textContent.trim().toLowerCase() === today);
+            if (!month) return;
+            const name = month.querySelector("h3").textContent.trim().split(" ")[0].toLowerCase();
+            const mine = [...month.querySelectorAll('.grid > div.border:has(div[title="Sei di turno"])')];
+            const left = mine.filter((cell) => !cell.classList.contains("opacity-60")).length;
+            const turni = (n) => (n === 1 ? "1 turno" : `${n} turni`);
+            const text = left ? `${turni(left)} da fare a ${name}` : mine.length ? `${turni(mine.length)} a ${name}, ${mine.length === 1 ? "svolto" : "tutti svolti"}` : `Nessun turno a ${name}`;
+            if (title.dataset.minimalWebTitle !== text) title.dataset.minimalWebTitle = text;
+          };
+          onPageChange(sync);
+          document.addEventListener("minimal-web-month", sync);
+        },
+      },
+      // Day cells: the same clear square for every day on the grey page, lines only between them (none on the outer edge).
+      // Past days fade their content, not their lines.
       {
         id: "calendarGrid",
         label: "Draw the calendar as a grid with lines",
         on: true,
         css: [
           "#calendario-turni .overflow-x-auto .grid { gap: 0 !important; padding-bottom: 0 !important; }",
-          "#calendario-turni .overflow-x-auto .grid > div.border { border: 1px solid rgb(226 232 240) !important; border-radius: 0 !important; margin: 0 -1px -1px 0; background: white !important; box-shadow: none !important; opacity: 1 !important; }",
+          "#calendario-turni .overflow-x-auto .grid > div.border { border-width: 0 1px 1px 0 !important; border-style: solid !important; border-color: rgb(163 163 163) !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; opacity: 1 !important; overflow: hidden; }",
+          "#calendario-turni .overflow-x-auto .grid > div.border:nth-child(8) { border-right-width: 0 !important; }",
+          "#calendario-turni .overflow-x-auto > div > .grid:last-child > div.border { border-bottom-width: 0 !important; }",
           "#calendario-turni .overflow-x-auto .grid > div.border.opacity-60 > * { opacity: 0.5; }",
           "#calendario-turni .overflow-x-auto .grid:first-child { padding-bottom: 4px !important; }",
           "#calendario-turni .overflow-x-auto .grid > div.border > div:first-child > span:first-child { font-size: 18px !important; line-height: 1.4 !important; }",
+        ].join(" "),
+      },
+      // The page fits the window: no page scroll. A week row is 1/6 of the height (a month has at most 6 weeks), so every day square has the same size in every month.
+      {
+        id: "fullHeight",
+        label: "Fit the calendar to the window height",
+        on: true,
+        css: [
+          "#root main:has(> #calendario-turni) { height: calc(100vh - var(--app-header-h, 57px)); }",
+          "#root main:has(> #miei-turni):has(> #calendario-turni) { grid-template-rows: minmax(0, 1fr); align-items: stretch !important; }",
+          "#miei-turni { overflow-y: auto; }",
+          "#calendario-turni, #calendario-turni > div.p-5, #calendario-turni .space-y-8, #calendario-turni .space-y-8 > section[data-minimal-web-current] { display: flex !important; flex-direction: column; min-height: 0; }",
+          "#calendario-turni > div.p-5, #calendario-turni .space-y-8, #calendario-turni .space-y-8 > section[data-minimal-web-current] { flex: 1 1 0; }",
+          "#calendario-turni section[data-minimal-web-current] > .overflow-x-auto { flex: 1 1 0; min-height: 0; overflow-y: hidden; }",
+          "#calendario-turni section[data-minimal-web-current] > .overflow-x-auto > div { height: 100%; display: flex; flex-direction: column; }",
+          "#calendario-turni section[data-minimal-web-current] > .overflow-x-auto > div > .grid:not(:first-child) { flex: 0 0 calc((100% - 28px) / 6); min-height: 0; }",
+          "#calendario-turni section[data-minimal-web-current] .grid > div.border { min-height: 0 !important; }",
         ].join(" "),
       },
       {
@@ -428,10 +495,10 @@ const SITES = {
         on: true,
         css: [
           "#calendario-turni [data-minimal-web-shift] { font-size: 0 !important; }",
-          '#calendario-turni [data-minimal-web-shift]::before { font-size: 11px; font-weight: 600; color: rgb(51 65 85); }',
+          '#calendario-turni [data-minimal-web-shift]::before { font-size: 11px; font-weight: 600; color: rgb(38 38 38); }',
           '#calendario-turni [data-minimal-web-shift="day"]::before { content: "Giorno"; }',
           '#calendario-turni [data-minimal-web-shift="night"]::before { content: "Notte"; }',
-          "#calendario-turni div[title].border-l-4 { border-left-width: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; font-weight: 400 !important; color: rgb(100 116 139) !important; }",
+          "#calendario-turni div[title].border-l-4 { border-left-width: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; font-weight: 400 !important; color: rgb(64 64 64) !important; }",
           '#calendario-turni div[title="Sei di turno"] { background: transparent !important; padding: 0 !important; font-weight: 700 !important; color: rgb(29 78 216) !important; }',
         ].join(" "),
         setup() {
