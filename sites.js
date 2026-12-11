@@ -307,6 +307,37 @@ const SITES = {
           "#root header button[aria-haspopup=menu] > span.leading-tight, #root header button[aria-haspopup=menu] > span:last-child:not(:first-child) { display: none !important; }",
         ].join(" "),
       },
+      // Lucide icons before the section links.
+      {
+        id: "navIcons",
+        label: "Add icons to the section links",
+        on: true,
+        css: [
+          'nav[aria-label="Sezioni"] button { display: inline-flex !important; align-items: center; gap: 6px; }',
+          'nav[aria-label="Sezioni"] button::before { content: ""; width: 16px; height: 16px; background: currentColor; mask: center / contain no-repeat; }',
+          `nav[aria-label="Sezioni"] button:nth-child(1)::before { mask-image: ${lucide("calendar")}; }`,
+          `nav[aria-label="Sezioni"] button:nth-child(2)::before { mask-image: ${lucide("clipboard-list")}; }`,
+        ].join(" "),
+      },
+      // The account menu: no profile and team tags, no description; icons on the items; "Guida del tuo profilo" becomes "Guida";
+      // "Esci" (the red item) gets a light red background on hover.
+      {
+        id: "plainAccountMenu",
+        label: "Simplify the account menu and add icons",
+        on: true,
+        css: [
+          "#root header [role=menu] > div:first-child > div.mt-2, #root header [role=menu] > div:first-child > div.mt-1 { display: none !important; }",
+          // A margin, not a gap: the hidden text of "Guida del tuo profilo" is still a flex item and would add a second gap.
+          "#root header [role=menu] button[role=menuitem] { display: flex !important; align-items: center; }",
+          '#root header [role=menu] button[role=menuitem]::before { content: ""; flex: none; width: 16px; height: 16px; margin-right: 10px; background: currentColor; mask: center / contain no-repeat; }',
+          `#root header [role=menu] button[role=menuitem]:nth-of-type(1)::before { mask-image: ${lucide("book-open")}; }`,
+          '#root header [role=menu] button[role=menuitem]:nth-of-type(1) { font-size: 0 !important; }',
+          '#root header [role=menu] button[role=menuitem]:nth-of-type(1)::after { content: "Guida"; font-size: 14px; }',
+          `#root header [role=menu] button[role=menuitem]:nth-of-type(2)::before { mask-image: ${lucide("key-round")}; }`,
+          `#root header [role=menu] button[role=menuitem].text-red-700::before { mask-image: ${lucide("log-out")}; }`,
+          "#root header [role=menu] button[role=menuitem].text-red-700:hover { background: oklch(97.1% 0.013 17.38) !important; }",
+        ].join(" "),
+      },
       // The account menu closes on a click outside through a full-window layer (fixed inset-0).
       // The header's backdrop-blur makes the header the box of that layer, so it only covered the header. A solid header needs no blur.
       {
@@ -315,13 +346,15 @@ const SITES = {
         on: true,
         css: "#root > div > header { backdrop-filter: none !important; background: white !important; }",
       },
-      // "I miei turni" in a narrow left column, the calendar in the wide one. space-y-4 spaces the sections with margin-top.
+      // The calendar in the wide column, "I miei turni" in a narrow one on its right. space-y-4 spaces the sections with margin-top.
       {
         id: "twoColumns",
-        label: "Put my shifts left of the calendar",
+        label: "Put my shifts right of the calendar",
         on: true,
         css: [
-          "#root main:has(> #miei-turni):has(> #calendario-turni) { display: grid !important; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start; }",
+          "#root main:has(> #miei-turni):has(> #calendario-turni) { display: grid !important; grid-template-columns: minmax(0, 1fr) 240px; gap: 32px; align-items: start; }",
+          "#root main > #calendario-turni { grid-column: 1; grid-row: 1; }",
+          "#root main > #miei-turni { grid-column: 2; grid-row: 1; }",
           "#root main > #miei-turni, #root main > #calendario-turni { margin-top: 0 !important; }",
         ].join(" "),
       },
@@ -476,13 +509,16 @@ const SITES = {
         id: "smartTitle",
         label: "Count my shifts left in the month on show",
         on: true,
+        // Under the month heading in place of "3 tuoi turni"; without the month picker, in place of the "I miei turni" title.
         css: [
-          "#miei-turni > header h2[data-minimal-web-title] { font-size: 0 !important; }",
+          "[data-minimal-web-title] { font-size: 0 !important; }",
           "#miei-turni > header h2[data-minimal-web-title]::before { content: attr(data-minimal-web-title); font-size: 18px; }",
+          "[data-minimal-web-months] p[data-minimal-web-title]::before { content: attr(data-minimal-web-title); font-size: 14px; }",
+          "#root main:has([data-minimal-web-months]) #miei-turni > header { display: none !important; }",
         ].join(" "),
         setup() {
           const sync = () => {
-            const title = document.querySelector("#miei-turni > header h2");
+            const title = document.querySelector("#calendario-turni [data-minimal-web-months] p") ?? document.querySelector("#miei-turni > header h2");
             if (!title) return;
             const today = new Date().toLocaleDateString("it-IT", { month: "long", year: "numeric" }).toLowerCase();
             const months = [...document.querySelectorAll("#calendario-turni .space-y-8 > *")].filter((m) => m.querySelector("h3"));
@@ -582,6 +618,19 @@ const SITES = {
     ],
   },
 };
+
+// A Lucide icon (lucide.dev, ISC licence) as a CSS url(), for mask-image: the element's background colour paints it.
+function lucide(name) {
+  const icons = {
+    calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+    "clipboard-list": '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+    "book-open": '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="black"/>',
+    "log-out": '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
+  };
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
 
 // Runs fn now and after each change to the page, for pages that render with a script (React).
 // The rules' scripts only set attributes, so they do not start a loop.
