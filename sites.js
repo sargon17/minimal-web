@@ -262,7 +262,8 @@ const SITES = {
     ],
   },
   // The ARM on-call plan (Piano reperibilità), a React + Tailwind page with no test ids.
-  // The rules use the section ids (#miei-turni, #calendario-turni), aria-labels and title attributes.
+  // The rules use the section ids (#miei-turni, #calendario-turni), aria-labels, title attributes and Tailwind classes.
+  // Scripts mark what CSS cannot find (today, day or night, past shifts) with data-minimal-web-* attributes.
   reperibilita: {
     name: "Piano reperibilità",
     hosts: ["giovannilombi.github.io"],
@@ -273,38 +274,87 @@ const SITES = {
         on: true,
         css: "#root header > div, #root main { max-width: none !important; }",
       },
+      { id: "updatedAt", label: '"Aggiornato alle" time', on: true, selector: "#root header .ml-auto > span.text-xs" },
+      {
+        id: "plainNav",
+        label: "Show the section links as plain text",
+        on: true,
+        css: [
+          'nav[aria-label="Sezioni"] button { background: transparent !important; box-shadow: none !important; color: rgb(100 116 139) !important; }',
+          'nav[aria-label="Sezioni"] button[aria-current="page"] { color: rgb(15 23 42) !important; font-weight: 600 !important; }',
+        ].join(" "),
+      },
       // "I miei turni" in a narrow left column, the calendar in the wide one. space-y-4 spaces the sections with margin-top.
       {
         id: "twoColumns",
         label: "Put my shifts left of the calendar",
         on: true,
         css: [
-          "#root main:has(> #miei-turni):has(> #calendario-turni) { display: grid !important; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }",
+          "#root main:has(> #miei-turni):has(> #calendario-turni) { display: grid !important; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start; }",
           "#root main > #miei-turni, #root main > #calendario-turni { margin-top: 0 !important; }",
         ].join(" "),
       },
       {
         id: "myShiftsList",
-        label: "Show my shifts as a plain list",
+        label: "Show my shifts as a plain list, date above time",
         on: true,
         css: [
+          "#miei-turni { background: transparent !important; border-width: 0 !important; box-shadow: none !important; }",
+          "#miei-turni > header, #miei-turni > div { padding-left: 4px !important; padding-right: 4px !important; }",
           "#miei-turni ul { display: flex !important; flex-direction: column; gap: 0 !important; }",
-          "#miei-turni li { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; padding: 8px 0 !important; }",
+          "#miei-turni li { flex-direction: column; align-items: flex-start !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; padding: 8px 0 !important; }",
           "#miei-turni li + li { border-top: 1px solid rgb(226 232 240); }",
+          "#miei-turni li > span.ml-auto { display: none !important; }",
         ].join(" "),
       },
-      // Each name is a chip with a coloured left border; "Sei di turno" is a solid blue chip.
+      // Past shifts are the rows with a "passato" tag (span.ml-auto). The button shows them again.
       {
-        id: "plainNames",
-        label: "Show the names in the calendar as plain text",
+        id: "hidePastShifts",
+        label: "Fold my past shifts behind a button",
         on: true,
         css: [
-          "#calendario-turni div[title].border-l-4 { border-left-width: 0 !important; box-shadow: none !important; background: transparent !important; padding-left: 0 !important; padding-right: 0 !important; }",
-          '#calendario-turni div[title="Sei di turno"] { background: transparent !important; color: rgb(29 78 216) !important; padding-left: 0 !important; padding-right: 0 !important; }',
+          "#miei-turni:not([data-minimal-web-show-past]) li:has(> span.ml-auto) { display: none !important; }",
+          "#miei-turni [data-minimal-web-past-button] { display: block !important; margin-bottom: 4px; padding: 4px 0; font-size: 13px; color: rgb(100 116 139); }",
+          "#miei-turni [data-minimal-web-past-button]:hover { color: rgb(15 23 42); }",
+        ].join(" "),
+        setup(isOn) {
+          const sync = () => {
+            const section = document.getElementById("miei-turni");
+            const list = section?.querySelector("ul");
+            if (!list) return;
+            const past = list.querySelectorAll("li:has(> span.ml-auto)").length;
+            let button = section.querySelector("[data-minimal-web-past-button]");
+            if (!button) {
+              button = document.createElement("button");
+              button.type = "button";
+              button.dataset.minimalWebPastButton = "";
+              button.style.display = "none"; // only this rule's CSS shows it
+              button.addEventListener("click", () => {
+                if (isOn()) section.toggleAttribute("data-minimal-web-show-past");
+                sync();
+              });
+              list.before(button);
+            }
+            const shown = section.hasAttribute("data-minimal-web-show-past");
+            const text = past === 0 ? "" : shown ? `▾ Nascondi i turni passati` : `▸ ${past} turni passati`;
+            if (button.textContent !== text) button.textContent = text;
+            button.hidden = past === 0;
+          };
+          onPageChange(sync);
+        },
+      },
+      { id: "calendarTitle", label: "calendar title and subtitle", on: true, selector: "#calendario-turni > header" },
+      // The month bars and the empty months are coloured blocks; make them plain headings.
+      {
+        id: "plainMonths",
+        label: "Show the months as plain headings",
+        on: true,
+        css: [
+          "#calendario-turni section[aria-label] > :first-child > div, #calendario-turni .space-y-8 > div { background: transparent !important; color: rgb(15 23 42) !important; padding-left: 0 !important; padding-right: 0 !important; }",
+          "#calendario-turni section[aria-label] > :first-child span, #calendario-turni .space-y-8 > div span { color: rgb(100 116 139) !important; }",
         ].join(" "),
       },
-      // The current month opens, the others close. Click a month bar to open or close it.
-      // The script in `setup` marks open months with data-minimal-web-open; this CSS hides the rest.
+      // The current month opens, the others close. Click a month heading to open or close it.
       {
         id: "collapseMonths",
         label: "Close all months but the current one",
@@ -318,10 +368,8 @@ const SITES = {
         setup(isOn) {
           const current = new Date().toLocaleDateString("it-IT", { month: "long", year: "numeric" }).toLowerCase();
           const choices = new Map(); // month label → open, after the user clicks it
-          const months = () => [...document.querySelectorAll("#calendario-turni section[aria-label]")];
-          // React can render the sections again, so the observer puts the marks back.
           const sync = () => {
-            const list = months();
+            const list = [...document.querySelectorAll("#calendario-turni section[aria-label]")];
             const hasCurrent = list.some((s) => s.ariaLabel.toLowerCase() === current);
             list.forEach((section, i) => {
               const label = section.ariaLabel.toLowerCase();
@@ -329,7 +377,7 @@ const SITES = {
               if (section.hasAttribute("data-minimal-web-open") !== open) section.toggleAttribute("data-minimal-web-open", open);
             });
           };
-          new MutationObserver(sync).observe(document.documentElement, { childList: true, subtree: true });
+          onPageChange(sync);
           document.addEventListener("click", (event) => {
             if (!isOn()) return;
             const bar = event.target.closest("#calendario-turni section[aria-label] > :first-child");
@@ -340,6 +388,70 @@ const SITES = {
           });
         },
       },
+      // Day cells: same white square for every day, one shared 1px line between them.
+      // The -1px margins lay each border over its neighbour's. Past days fade their content, not their lines.
+      {
+        id: "calendarGrid",
+        label: "Draw the calendar as a grid with lines",
+        on: true,
+        css: [
+          "#calendario-turni .overflow-x-auto .grid { gap: 0 !important; padding-bottom: 0 !important; }",
+          "#calendario-turni .overflow-x-auto .grid > div.border { border: 1px solid rgb(226 232 240) !important; border-radius: 0 !important; margin: 0 -1px -1px 0; background: white !important; box-shadow: none !important; opacity: 1 !important; }",
+          "#calendario-turni .overflow-x-auto .grid > div.border.opacity-60 > * { opacity: 0.5; }",
+          "#calendario-turni .overflow-x-auto .grid:first-child { padding-bottom: 4px !important; }",
+          "#calendario-turni .overflow-x-auto .grid > div.border > div:first-child > span:first-child { font-size: 18px !important; line-height: 1.4 !important; }",
+        ].join(" "),
+      },
+      {
+        id: "today",
+        label: "Show today's date in red",
+        on: true,
+        css: "#calendario-turni [data-minimal-web-today] > div:first-child > span:first-child { color: rgb(220 38 38) !important; }",
+        setup() {
+          const sync = () => {
+            const now = new Date();
+            const month = now.toLocaleDateString("it-IT", { month: "long", year: "numeric" }).toLowerCase();
+            const section = [...document.querySelectorAll("#calendario-turni section[aria-label]")].find((s) => s.ariaLabel.toLowerCase() === month);
+            for (const cell of document.querySelectorAll("#calendario-turni .grid > div.border")) {
+              const isToday = cell.closest("section") === section && cell.querySelector(":scope > div:first-child > span:first-child")?.textContent.trim() === String(now.getDate());
+              if (cell.hasAttribute("data-minimal-web-today") !== isToday) cell.toggleAttribute("data-minimal-web-today", isToday);
+            }
+          };
+          onPageChange(sync);
+        },
+      },
+      // Each shift is a label ("Diurno 09:00–18:00") above a name chip with a coloured left border.
+      // The label becomes a bold "Giorno" or "Notte"; names are thin; only "Sei di turno" is bold and blue.
+      {
+        id: "plainShifts",
+        label: 'Show shifts as "Giorno" or "Notte" and plain names',
+        on: true,
+        css: [
+          "#calendario-turni [data-minimal-web-shift] { font-size: 0 !important; }",
+          '#calendario-turni [data-minimal-web-shift]::before { font-size: 11px; font-weight: 600; color: rgb(51 65 85); }',
+          '#calendario-turni [data-minimal-web-shift="day"]::before { content: "Giorno"; }',
+          '#calendario-turni [data-minimal-web-shift="night"]::before { content: "Notte"; }',
+          "#calendario-turni div[title].border-l-4 { border-left-width: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; font-weight: 400 !important; color: rgb(100 116 139) !important; }",
+          '#calendario-turni div[title="Sei di turno"] { background: transparent !important; padding: 0 !important; font-weight: 700 !important; color: rgb(29 78 216) !important; }',
+        ].join(" "),
+        setup() {
+          const sync = () => {
+            for (const label of document.querySelectorAll("#calendario-turni .grid > div.border > .mt-1 > div:first-child")) {
+              const text = label.textContent.trim().toLowerCase();
+              const shift = text.startsWith("diurno") ? "day" : text.startsWith("notte") ? "night" : null;
+              if (shift && label.dataset.minimalWebShift !== shift) label.dataset.minimalWebShift = shift;
+            }
+          };
+          onPageChange(sync);
+        },
+      },
     ],
   },
 };
+
+// Runs fn now and after each change to the page, for pages that render with a script (React).
+// The rules' scripts only set attributes, so they do not start a loop.
+function onPageChange(fn) {
+  fn();
+  new MutationObserver(fn).observe(document.documentElement, { childList: true, subtree: true });
+}
