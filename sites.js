@@ -333,7 +333,7 @@ const SITES = {
         ].join(" "),
       },
       // The header becomes a sidebar on the left: logo at the top, the section links below it, Guida and the avatar at the bottom.
-      // The account menu then opens upwards. A light shadow, not a line, separates it from the page.
+      // The account menu then opens upwards. A short shadow of a few pixels, not a line, separates it from the page.
       // The page keeps the app's mx-auto; auto margins shrink a grid item to its content, so they go to 0.
       {
         id: "sidebar",
@@ -341,7 +341,7 @@ const SITES = {
         on: true,
         css: [
           "#root > .min-h-screen:has(> header) { display: grid !important; grid-template-columns: 200px minmax(0, 1fr); }",
-          "#root > .min-h-screen > header { position: sticky !important; top: 0; height: 100vh; border-bottom-width: 0 !important; box-shadow: 0 0 16px rgb(0 0 0 / 0.06); }",
+          "#root > .min-h-screen > header { position: sticky !important; top: 0; height: 100vh; border-bottom-width: 0 !important; box-shadow: 1px 0 3px rgb(0 0 0 / 0.08); }",
           "#root > .min-h-screen > main { margin-left: 0 !important; margin-right: 0 !important; }",
           "#root > .min-h-screen > header > div { height: 100%; flex-direction: column; flex-wrap: nowrap !important; align-items: stretch !important; gap: 28px !important; padding: 24px 16px 16px !important; }",
           "#root > .min-h-screen > header > div > span:first-child { margin-left: 8px; }",
@@ -435,6 +435,80 @@ const SITES = {
           `#root > .min-h-screen > header [role=menu] button[role=menuitem].text-red-700::before { mask-image: ${lucide("log-out")}; }`,
           "#root > .min-h-screen > header [role=menu] button[role=menuitem].text-red-700:hover { background: oklch(97.1% 0.013 17.38) !important; }",
         ].join(" "),
+      },
+      // The Guida panel, in the look of the rest of the page. A click outside or Escape closes it, so the × goes.
+      // Header: only "Guida"; no icon, profile tag, description or section tabs.
+      // Section titles: the number as plain text. "Nell'app" examples: drawn like the calendar and the shift list now.
+      // Notes: no left border. Step 1 text: rewritten for the current layout (the script swaps it).
+      {
+        id: "plainGuide",
+        label: "Simplify the Guida panel",
+        on: true,
+        css: [
+          "aside[aria-labelledby=guida-titolo] > header > div > span:first-child, aside[aria-labelledby=guida-titolo] > header p, aside[aria-labelledby=guida-titolo] > header button[aria-label], aside[aria-labelledby=guida-titolo] nav[aria-label] { display: none !important; }",
+          "aside[aria-labelledby=guida-titolo] > header { border-bottom-width: 0 !important; padding-bottom: 0 !important; }",
+          "#guida-titolo { font-size: 0 !important; }",
+          "#guida-titolo > span { display: none !important; }",
+          '#guida-titolo::before { content: "Guida"; font-size: 24px; font-weight: 700; }',
+          "aside[aria-labelledby=guida-titolo] section > h3 { gap: 8px !important; }",
+          "aside[aria-labelledby=guida-titolo] section > h3 > span { display: inline !important; width: auto !important; height: auto !important; background: transparent !important; color: inherit !important; font-size: inherit !important; border-radius: 0 !important; }",
+          'aside[aria-labelledby=guida-titolo] section > h3 > span::after { content: "."; }',
+          "aside[aria-labelledby=guida-titolo] div.border-l-2 { border-left-width: 0 !important; }",
+          "aside[aria-labelledby=guida-titolo] figure { box-shadow: none !important; background: var(--color-slate-100) !important; }",
+          // Example day square: blue-100, no outline, big number, bold "Notte", "Sei di turno" as bold blue text.
+          "#guida-turni figure .w-40 { border-width: 0 !important; box-shadow: none !important; border-radius: 0 !important; background: oklch(93.2% 0.032 255.585) !important; padding: 6px !important; }",
+          "#guida-turni figure .w-40 > span:first-child { font-size: 18px !important; }",
+          "#guida-turni figure .w-40 [data-minimal-web-shift] { font-size: 0 !important; }",
+          "#guida-turni figure .w-40 [data-minimal-web-shift]::before { font-size: 11px; font-weight: 600; color: var(--color-slate-800); }",
+          '#guida-turni figure .w-40 [data-minimal-web-shift="night"]::before { content: "Notte"; }',
+          '#guida-turni figure .w-40 [data-minimal-web-shift="day"]::before { content: "Giorno"; }',
+          "#guida-turni figure .w-40 > .rounded-md { background: transparent !important; color: rgb(29 78 216) !important; font-weight: 700 !important; padding: 0 !important; }",
+          // Example shift row: no box, date above time, like "I miei turni".
+          "#guida-turni figure [data-minimal-web-time] { background: transparent !important; box-shadow: none !important; padding: 0 !important; font-size: 0 !important; color: var(--color-slate-900) !important; }",
+          "#guida-turni figure [data-minimal-web-time] > span { display: block; font-size: 16px; text-transform: capitalize; }",
+          "#guida-turni figure [data-minimal-web-time]::after { content: attr(data-minimal-web-time); display: block; font-size: 14px; }",
+          // Step 1 text: the script adds the new paragraph and marks the old one.
+          "#guida-turni [data-minimal-web-replaced] { display: none !important; }",
+          "#guida-turni [data-minimal-web-text] { display: block !important; }",
+        ].join(" "),
+        setup() {
+          const strong = (text) => {
+            const b = document.createElement("strong");
+            b.className = "font-semibold text-slate-900";
+            b.textContent = text;
+            return b;
+          };
+          const sync = () => {
+            const section = document.getElementById("guida-turni");
+            if (!section) return;
+            // A new paragraph next to the app's own one, which stays in place (hidden), so React still finds its nodes.
+            const old = section.querySelector(".mt-4 > p:first-child");
+            if (old && !old.hasAttribute("data-minimal-web-replaced")) {
+              old.setAttribute("data-minimal-web-replaced", "");
+              const text = document.createElement("p");
+              text.className = old.className;
+              text.dataset.minimalWebText = "";
+              text.style.display = "none"; // only this rule's CSS shows it
+              text.append(
+                "Nel ", strong("Calendario"), " i giorni dei tuoi turni hanno lo sfondo blu e la scritta ", strong("Sei di turno"),
+                "; li trovi anche in ", strong("I miei turni"), ", la colonna a destra. Il turno di ", strong("Giorno"),
+                " (sabati, domeniche e festivi) va dalle 09:00 alle 18:00; quello di ", strong("Notte"), " dalle 18:00 alle 09:00 del giorno dopo.",
+              );
+              old.after(text);
+            }
+            const cell = section.querySelector("figure .w-40");
+            const label = cell?.querySelector(":scope > div:not(.rounded-md)");
+            if (label && !label.dataset.minimalWebShift) {
+              const t = label.textContent.trim().toLowerCase();
+              label.dataset.minimalWebShift = t.startsWith("diurno") ? "day" : "night";
+            }
+            const row = cell?.nextElementSibling;
+            if (row && !row.dataset.minimalWebTime) {
+              row.dataset.minimalWebTime = [...row.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").replace(/^[\s·]+/, "").trim();
+            }
+          };
+          onPageChange(sync);
+        },
       },
       // The account menu closes on a click outside through a full-window layer (fixed inset-0).
       // The header's backdrop-blur makes the header the box of that layer, so it only covered the header. A solid header needs no blur.
